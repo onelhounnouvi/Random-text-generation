@@ -1,6 +1,8 @@
 import subprocess
 import os
 import streamlit as st
+import time
+import re
 
 st.set_page_config(page_title="Random text generation", layout="centered")
 
@@ -66,7 +68,7 @@ if "current_text" not in st.session_state:
 
 # Sidebar pour les paramètres
 with st.sidebar:
-    st.markdown("### Parameters")
+    st.markdown("### ⚙️ Parameters")
     
     n_gram = st.select_slider(
         "N-gram order",
@@ -88,7 +90,8 @@ with st.sidebar:
 
 
 # Cadran d'affichage
-st.markdown(f"<div class='box'>{st.session_state.current_text}</div>", unsafe_allow_html=True)
+box_placeholder = st.empty()
+box_placeholder.markdown(f"<div class='box'>{st.session_state.current_text}</div>", unsafe_allow_html=True)
 
 # Bouton centré
 st.markdown("<br>", unsafe_allow_html=True) #espace pour descendre
@@ -99,7 +102,16 @@ with col2:
         try:
             proc = subprocess.run(["./bin/app", str(n_gram), str(num_sentences)], capture_output=True, text=True, timeout=10)
             if proc.returncode == 0:
-                st.session_state.current_text = proc.stdout.strip() or "(Le programme a renvoyé une sortie vide.)"
+                text = proc.stdout.strip() or "(Le programme a renvoyé une sortie vide.)"
+                st.session_state.current_text = ""
+                chunks = re.split(r'(\s+)', text)
+                for chunk in chunks:
+                    if chunk:  # Si le morceau n'est pas vide
+                        st.session_state.current_text += chunk
+                        # On met à jour l'interface en direct
+                        box_placeholder.markdown(f"<div class='box'>{st.session_state.current_text}</div>",
+                                                 unsafe_allow_html=True)
+                        time.sleep(0.04)
             else:
                 st.session_state.current_text = f"Erreur: {proc.stderr.strip()}"
         except FileNotFoundError:
@@ -111,11 +123,11 @@ with col2:
         
         # Force le rafraîchissement
         st.rerun()
+
 # Footer
 st.markdown("""
 <div class='footer'>
 ✨ Words born from chaos — enjoy the nonsense ✨<br>
-Based on 19th century English novels<br>
 This is not an LLM — no semantics, no meaning, just probability and statistical patterns
 </div>
 """, unsafe_allow_html=True)
