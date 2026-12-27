@@ -14,6 +14,20 @@ Dans ce projet :
 - Les **transitions** sont les probabilités de passer d’un mot à un autre.
 - La génération simule un parcours aléatoire de `START` à `STOP`.
 
+Exemple fictif
+```mermaid
+flowchart LR
+    S(["START"]) -->|"0.5"| A["Le"]
+    S -->|"0.5"| B["Un"]
+    A -->|"0.7"| C["chat"]
+    A -->|"0.3"| D["vent"]
+    B -->|"1.0"| C
+    C -->|"1.0"| E(["STOP"])
+    C -->|"0.4"| F["souffle"]
+    D -->|"1.0"| E
+    D -->|"0.7"| F["souffle"]
+    F -->|"1.0"| E
+```
 ---
 
 ## Approches implémentées
